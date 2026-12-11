@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,6 +18,7 @@ import tn.esprit.autoloc.autolocapi.web.mapper.ContratMapper;
 @RestController
 @RequestMapping("/api/contrats")
 @RequiredArgsConstructor
+@Tag(name = "Contrat", description = "Gestion des contrats de location")
 public class ContratController {
 
   private final IContratService contratService;
@@ -60,5 +63,22 @@ public class ContratController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin));
+  }
+
+  // ========== Requêtes Keyword & JPQL ==========
+
+  @GetMapping("/by-client")
+  @Operation(summary = "Contrats d'un client par nom et prenom")
+  public ResponseEntity<List<ContratDTO>> getContratsByClientNomAndPrenom(
+      @RequestParam String nom,
+      @RequestParam String prenom) {
+    return ResponseEntity.ok(contratService.getContratsByClientNomAndPrenom(nom, prenom));
+  }
+
+  @GetMapping("/echeance")
+  @Operation(summary = "Contrats arrivant a echeance sous N heures")
+  public ResponseEntity<List<ContratDTO>> getContratsArrivantAEcheanceSousNHeures(
+      @RequestParam int heures) {
+    return ResponseEntity.ok(contratService.getContratsArrivantAEcheanceSousNHeures(heures));
   }
 }

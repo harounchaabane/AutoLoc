@@ -84,4 +84,12 @@ public class ClientController {
     clientService.deleteById(id);
     return ResponseEntity.noContent().build();
   }
+
+  // ========== Requête JPQL ==========
+
+  @GetMapping("/top5")
+  @Operation(summary = "Top 5 des clients par nombre de reservations")
+  public ResponseEntity<List<ClientResponseDTO>> getTop5ClientsByNombreReservations() {
+    return ResponseEntity.ok(clientService.getTop5ClientsByNombreReservations());
+  }
 }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -125,6 +126,24 @@ public class ReservationServiceImpl implements IReservationService {
     savedReservation.setContrat(contrat);
 
     return reservationMapper.toResponseDTO(savedReservation);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ReservationResponseDTO> getReservationsByClientAndVehiculeAndDateFinBetween(
+      Long idClient, Long idVehicule, LocalDate dateFinDebut, LocalDate dateFinFin) {
+    if (dateFinDebut == null || dateFinFin == null) {
+      throw new IllegalArgumentException("Les dates de début et de fin de recherche sont obligatoires");
+    }
+    if (dateFinFin.isBefore(dateFinDebut)) {
+      throw new IllegalArgumentException("La date de fin de recherche ne peut pas être antérieure à la date de début");
+    }
+    return reservationRepository
+        .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            idClient, idVehicule, dateFinDebut, dateFinFin)
+        .stream()
+        .map(reservationMapper::toResponseDTO)
+        .collect(Collectors.toList());
   }
 
   private void validateDates(Reservation reservation) {

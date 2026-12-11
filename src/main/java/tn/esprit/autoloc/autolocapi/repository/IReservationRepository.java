@@ -10,6 +10,10 @@ import tn.esprit.autoloc.autolocapi.domain.StatutReservation;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
 
+  // Requête keyword : réservations d'un client pour un véhicule dont dateFin est entre deux dates, triées par dateFin décroissante
+  List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+      Long idClient, Long idVehicule, LocalDate dateFinDebut, LocalDate dateFinFin);
+
   @Query("SELECT r FROM Reservation r WHERE r.statut = :statut AND r.dateFin <= :dateReference")
   List<Reservation> findReservationsTerminees(@Param("statut") StatutReservation statut, @Param("dateReference") LocalDate dateReference);
 }

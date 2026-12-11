@@ -14,4 +14,8 @@ public interface IContratService {
 
   // Service d'affectation
   ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+
+  // Requêtes Keyword & JPQL
+  List<ContratDTO> getContratsByClientNomAndPrenom(String nom, String prenom);
+  List<ContratDTO> getContratsArrivantAEcheanceSousNHeures(int heures);
 }

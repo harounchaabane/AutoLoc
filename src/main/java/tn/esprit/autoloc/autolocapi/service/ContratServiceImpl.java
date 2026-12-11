@@ -2,8 +2,10 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,5 +102,29 @@ public class ContratServiceImpl implements IContratService {
     reservationRepository.save(reservation);
 
     return contratMapper.toDTO(saved);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ContratDTO> getContratsByClientNomAndPrenom(String nom, String prenom) {
+    return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom)
+        .stream()
+        .map(contratMapper::toDTO)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ContratDTO> getContratsArrivantAEcheanceSousNHeures(int heures) {
+    if (heures < 0) {
+      throw new IllegalArgumentException("Le nombre d'heures doit être positif");
+    }
+    LocalDateTime now = LocalDateTime.now();
+    LocalDate today = now.toLocalDate();
+    LocalDate dateLimite = now.plusHours(heures).toLocalDate();
+    return contratRepository.findContratsArrivantAEcheance(today, dateLimite)
+        .stream()
+        .map(contratMapper::toDTO)
+        .collect(Collectors.toList());
   }
 }
