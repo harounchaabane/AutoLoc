@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDTO;
@@ -15,4 +16,8 @@ public interface IReservationService {
   // Services d'affectation
   ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom);
   ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+
+  // Requête Keyword
+  List<ReservationResponseDTO> getReservationsByClientAndVehiculeAndDateFinBetween(
+      Long idClient, Long idVehicule, LocalDate dateFinDebut, LocalDate dateFinFin);
 }

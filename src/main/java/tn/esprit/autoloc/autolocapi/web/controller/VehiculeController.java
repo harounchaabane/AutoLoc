@@ -5,12 +5,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
@@ -102,5 +105,18 @@ public class VehiculeController {
       @RequestParam String description,
       @RequestParam String immatriculation) {
     return ResponseEntity.ok(vehiculeService.affecterMaintenanceAvehicule(description, immatriculation));
+  }
+
+  // ========== Requête JPQL ==========
+
+  @GetMapping("/disponibles")
+  @Operation(summary = "Vehicules disponibles par ville, categorie et periode sans reservation chevauchante")
+  public ResponseEntity<List<VehiculeResponseDTO>> findVehiculesDisponibles(
+      @RequestParam String ville,
+      @RequestParam CategorieVehicule categorie,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+    return ResponseEntity.ok(
+        vehiculeService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin));
   }
 }

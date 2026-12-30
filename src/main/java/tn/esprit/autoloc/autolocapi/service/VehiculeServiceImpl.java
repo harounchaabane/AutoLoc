@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Equipement;
 import tn.esprit.autoloc.autolocapi.domain.Maintenance;
 import tn.esprit.autoloc.autolocapi.domain.StatutVehicule;
@@ -16,6 +17,8 @@ import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponseDTO;
+import tn.esprit.autoloc.autolocapi.web.mapper.VehiculeMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
   private final IVehiculeRepository vehiculeRepository;
   private final IEquipementRepository equipementRepository;
   private final IMaintenanceRepository maintenanceRepository;
+  private final VehiculeMapper vehiculeMapper;
 
   @Override
   public Vehicule create(Vehicule vehicule) {
@@ -114,6 +118,22 @@ public class VehiculeServiceImpl implements IVehiculeService {
     saved.getMaintenances().add(maintenance);
 
     return toVehiculeDTO(saved);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<VehiculeResponseDTO> findVehiculesDisponibles(
+      String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+    if (dateDebut == null || dateFin == null) {
+      throw new IllegalArgumentException("Les dates de début et de fin sont obligatoires");
+    }
+    if (dateFin.isBefore(dateDebut)) {
+      throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+    }
+    return vehiculeRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+        .stream()
+        .map(vehiculeMapper::toResponseDTO)
+        .collect(Collectors.toList());
   }
 
   private VehiculeDTO toVehiculeDTO(Vehicule vehicule) {

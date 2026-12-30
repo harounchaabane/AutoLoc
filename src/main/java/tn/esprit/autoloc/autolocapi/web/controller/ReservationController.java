@@ -1,8 +1,12 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +19,7 @@ import tn.esprit.autoloc.autolocapi.web.mapper.ReservationMapper;
 @RestController
 @RequestMapping("/api/reservations")
 @RequiredArgsConstructor
+@Tag(name = "Reservation", description = "Gestion des reservations")
 public class ReservationController {
 
   private final IReservationService reservationService;
@@ -65,5 +70,19 @@ public class ReservationController {
       @RequestBody ReservationWithContratRequestDTO requestDTO) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(reservationService.creerReservationEtContratAssocie(requestDTO));
+  }
+
+  // ========== Requête Keyword ==========
+
+  @GetMapping("/search")
+  @Operation(summary = "Reservations d'un client pour un vehicule entre deux dates de fin (tri decroissant)")
+  public ResponseEntity<List<ReservationResponseDTO>> getReservationsByClientAndVehiculeAndDateFinBetween(
+      @RequestParam Long idClient,
+      @RequestParam Long idVehicule,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinDebut,
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinFin) {
+    return ResponseEntity.ok(
+        reservationService.getReservationsByClientAndVehiculeAndDateFinBetween(
+            idClient, idVehicule, dateFinDebut, dateFinFin));
   }
 }

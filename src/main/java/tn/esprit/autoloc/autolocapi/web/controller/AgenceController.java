@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ChiffreAffairesAgenceDTO;
 import tn.esprit.autoloc.autolocapi.web.mapper.AgenceMapper;
 
 @RestController
@@ -82,5 +84,20 @@ public class AgenceController {
   public ResponseEntity<Void> deleteById(@PathVariable Long id) {
     agenceService.deleteById(id);
     return ResponseEntity.noContent().build();
+  }
+
+  // ========== Requêtes Keyword & JPQL ==========
+
+  @GetMapping("/contrat-montant-superieur")
+  @Operation(summary = "Agences ayant un contrat dont le montant total est superieur au montant donne")
+  public ResponseEntity<List<AgenceResponseDTO>> getAgencesWithContratMontantGreaterThan(
+      @RequestParam BigDecimal montant) {
+    return ResponseEntity.ok(agenceService.getAgencesWithContratMontantGreaterThan(montant));
+  }
+
+  @GetMapping("/chiffre-affaires")
+  @Operation(summary = "Chiffre d'affaires (somme des montants de contrats) par agence")
+  public ResponseEntity<List<ChiffreAffairesAgenceDTO>> getChiffreAffairesParAgence() {
+    return ResponseEntity.ok(agenceService.getChiffreAffairesParAgence());
   }
 }
